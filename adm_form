@@ -1,0 +1,1186 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import javax.imageio.ImageIO;
+
+public class Main extends JFrame {
+    private JButton uploadButton;
+
+    public Main() {
+        // Frame properties
+        setTitle("Admission Form");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(650, 900);
+        setLayout(null);
+        getContentPane().setBackground(Color.white);
+        setLocationRelativeTo(null);
+
+        // Load and resize logo image
+        ImageIcon catsulogo = new ImageIcon(Main.class.getResource("favicon.png"));
+        Image logoImage = catsulogo.getImage();
+        Image resized_logo = logoImage.getScaledInstance(30, 30, Image.SCALE_SMOOTH);
+        ImageIcon resized_catsuicon = new ImageIcon(resized_logo);
+
+        // Logo label
+        JLabel logolabel = new JLabel(resized_catsuicon);
+        logolabel.setBounds(30, 10, 50, 50);
+        add(logolabel);
+
+        // Text labels
+        JLabel ph = new JLabel("Republic of the Philippines");
+        ph.setFont(new Font("Arial", Font.ITALIC, 9));
+        ph.setBounds(75, 10, 999, 30);
+        add(ph);
+
+        JLabel catsu = new JLabel("CATANDUANES STATE UNIVERSITY");
+        catsu.setFont(new Font("Calibri", Font.BOLD, 9));
+        catsu.setBounds(75, 23, 999, 30);
+        add(catsu);
+
+        JLabel virac = new JLabel("Virac, Catanduanes");
+        virac.setFont(new Font("Arial", Font.ITALIC, 9));
+        virac.setBounds(75, 30, 999, 30);
+        add(virac);
+
+        JLabel admform = new JLabel("ADMISSION FORM");
+        admform.setFont(new Font("Calibri", Font.BOLD, 13));
+        admform.setHorizontalAlignment(SwingConstants.CENTER);
+        admform.setBounds(0, 55, 650, 30);
+        add(admform);
+
+
+        uploadButton = new JButton("1x1 Pic");
+        uploadButton.setBounds(538, 58, 55, 50);
+        uploadButton.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        uploadButton.setFont(new Font("Arial", Font.PLAIN, 10));
+        uploadButton.setBackground(Color.WHITE);
+        uploadButton.setHorizontalTextPosition(SwingConstants.CENTER);
+        uploadButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                uploadImage();
+            }
+        });
+        add(uploadButton);
+
+        JLabel Pdata = new JLabel("PERSONAL DATA");
+        Pdata.setFont(new Font("Calibri", Font.BOLD, 12));
+        Pdata.setBounds(30, 80, 999, 30);
+        add(Pdata);
+
+        JLabel name = new JLabel("Name: ");
+        name.setFont(new Font("Calibri", Font.BOLD, 11));
+        name.setBounds(30, 100, 999, 30);
+        add(name);
+
+        JTextField user_surname = new JTextField();
+        user_surname.setBounds(85, 110, 150, 10);
+        user_surname.setHorizontalAlignment(JTextField.CENTER);
+        user_surname.setFont(new Font("Arial", Font.PLAIN, 9));
+        user_surname.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        user_surname.setOpaque(false);
+        add(user_surname);
+
+        JLabel bsurname = new JLabel("(Surname)");
+        bsurname.setFont(new Font("Arial", Font.ITALIC, 10));
+        bsurname.setBounds(135, 120, 999, 10);
+        add(bsurname);
+
+        JTextField user_given_name = new JTextField();
+        user_given_name.setBounds(265, 110, 150, 10);
+        user_given_name.setHorizontalAlignment(JTextField.CENTER);
+        user_given_name.setFont(new Font("Arial", Font.PLAIN, 9));
+        user_given_name.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        user_given_name.setOpaque(false);
+        add(user_given_name);
+
+        JLabel bgivenname = new JLabel("(Given Name)");
+        bgivenname.setFont(new Font("Arial", Font.ITALIC, 10));
+        bgivenname.setBounds(310, 120, 999, 10);
+        add(bgivenname);
+
+        JTextField user_middle_name = new JTextField();
+        user_middle_name.setBounds(445, 110, 150, 10);
+        user_middle_name.setHorizontalAlignment(JTextField.CENTER);
+        user_middle_name.setFont(new Font("Arial", Font.PLAIN, 9));
+        user_middle_name.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        user_middle_name.setOpaque(false);
+        add(user_middle_name);
+
+        JLabel bMidname = new JLabel("(Middle Name)");
+        bMidname.setFont(new Font("Arial", Font.ITALIC, 10));
+        bMidname.setBounds(485, 120, 999, 10);
+        add(bMidname);
+
+        JLabel gender = new JLabel("Sex at Birth:");
+        gender.setFont(new Font("Calibri", Font.BOLD, 11));
+        gender.setBounds(30, 135, 999, 10);
+        add(gender);
+
+        String[] genderOptions = {"Male", "Female"};
+        JComboBox<String> sxatbrt = new JComboBox<>(genderOptions);
+        sxatbrt.setBounds(95, 133, 150, 13);
+        sxatbrt.setFont(new Font("Arial", Font.PLAIN, 9));
+        sxatbrt.setBackground(Color.WHITE);
+        add(sxatbrt);
+
+        JLabel genderpref = new JLabel("Gender Preference:");
+        genderpref.setFont(new Font("Calibri", Font.BOLD, 11));
+        genderpref.setBounds(270,135, 999, 10);
+        add(genderpref);
+
+        String[] genderprefbox = {"Male", "Female", "LGBTQIA+", "Others..."};
+        JComboBox<String> prefe = new JComboBox<>(genderprefbox);
+        prefe.setBounds(370, 133, 150, 13);
+        prefe.setFont(new Font("Arial", Font.PLAIN, 9));
+        prefe.setBackground(Color.WHITE);
+        add(prefe);
+
+        JLabel address = new JLabel("Permanent Address:");
+        address.setFont(new Font("Calibri", Font.BOLD, 11));
+        address.setBounds(30, 150, 999, 10);
+        add(address);
+
+        JTextField addressinput = new JTextField();
+        addressinput.setBounds(140, 148, 455, 10);
+        addressinput.setHorizontalAlignment(JTextField.CENTER);
+        addressinput.setFont(new Font("Arial", Font.PLAIN, 9));
+        addressinput.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        addressinput.setOpaque(false);
+        add(addressinput);
+
+        JLabel tempaddress = new JLabel("Temporary Address:");
+        tempaddress.setFont(new Font("Calibri", Font.BOLD, 11));
+        tempaddress.setBounds(30, 160, 999, 10);
+        add(tempaddress);
+
+        JTextField temporary_address_input = new JTextField();
+        temporary_address_input.setBounds(140, 160, 455, 10);
+        temporary_address_input.setHorizontalAlignment(JTextField.CENTER);
+        temporary_address_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        temporary_address_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        temporary_address_input.setOpaque(false);
+        add(temporary_address_input);
+
+        JLabel mobile_num = new JLabel("Mobile No.:");
+        mobile_num.setFont(new Font("Calibri", Font.BOLD, 11));
+        mobile_num.setBounds(30, 172, 999, 10);
+        add(mobile_num);
+
+        JTextField mobile_num_input = new JTextField();
+        mobile_num_input.setBounds(90, 172, 100, 10);
+        mobile_num_input.setHorizontalAlignment(JTextField.CENTER);
+        mobile_num_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mobile_num_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mobile_num_input.setOpaque(false);
+        add(mobile_num_input);
+
+        JLabel zip = new JLabel("ZIP Code:");
+        zip.setFont(new Font("Calibri", Font.BOLD, 11));
+        zip.setBounds(200, 172, 999, 10);
+        add(zip);
+
+        JTextField zip_input = new JTextField();
+        zip_input.setBounds(250, 172, 80, 10);
+        zip_input.setHorizontalAlignment(JTextField.CENTER);
+        zip_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        zip_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        zip_input.setOpaque(false);
+        add(zip_input);
+
+        JLabel landnum = new JLabel("Landline No.:");
+        landnum.setFont(new Font("Calibri", Font.BOLD, 11));
+        landnum.setBounds(360, 172, 999, 10);
+        add(landnum);
+
+        JTextField land_num_input = new JTextField();
+        land_num_input.setBounds(430, 172, 165, 10);
+        land_num_input.setHorizontalAlignment(JTextField.CENTER);
+        land_num_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        land_num_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        land_num_input.setOpaque(false);
+        add(land_num_input);
+
+        JLabel email = new JLabel("E-mail Address:");
+        email.setFont(new Font("Calibri", Font.BOLD, 11));
+        email.setBounds(30, 184, 999, 10);
+        add(email);
+
+        JTextField email_input = new JTextField();
+        email_input.setBounds(110, 184, 210, 10);
+        email_input.setHorizontalAlignment(JTextField.CENTER);
+        email_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        email_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        email_input.setOpaque(false);
+        add(email_input);
+
+        JLabel fb_acc = new JLabel("Facebook Account:");
+        fb_acc.setFont(new Font("Calibri", Font.BOLD, 11));
+        fb_acc.setBounds(360, 184, 999, 10);
+        add(fb_acc);
+
+        JTextField fb_accInput = new JTextField();
+        fb_accInput.setBounds(460, 184, 135, 10);
+        fb_accInput.setHorizontalAlignment(JTextField.CENTER);
+        fb_accInput.setFont(new Font("Arial", Font.PLAIN, 9));
+        fb_accInput.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        fb_accInput.setOpaque(false);
+        add(fb_accInput);
+
+        JLabel bday = new JLabel("Date of Birth:");
+        bday.setFont(new Font("Calibri", Font.BOLD, 11));
+        bday.setBounds(30, 196, 999, 10);
+        add(bday);
+
+        JTextField bday_input = new JTextField();
+        bday_input.setBounds(100, 196, 220, 10);
+        bday_input.setHorizontalAlignment(JTextField.CENTER);
+        bday_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        bday_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        bday_input.setOpaque(false);
+        add(bday_input);
+
+        JLabel birthplace = new JLabel("Place of Birth: ");
+        birthplace.setFont(new Font("Calibri", Font.BOLD, 11));
+        birthplace.setBounds(360, 196, 999, 10);
+        add(birthplace);
+
+        JTextField birthplace_input = new JTextField();
+        birthplace_input.setBounds(430, 196, 165, 10);
+        birthplace_input.setHorizontalAlignment(JTextField.CENTER);
+        birthplace_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        birthplace_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        birthplace_input.setOpaque(false);
+        add(birthplace_input);
+
+        JLabel citizenship = new JLabel("Citizenship:");
+        citizenship.setFont(new Font("Calibri", Font.BOLD, 11));
+        citizenship.setBounds(30, 208, 999, 10);
+        add(citizenship);
+
+        JTextField citizenship_input = new JTextField();
+        citizenship_input.setBounds(90, 208, 80, 10);
+        citizenship_input.setHorizontalAlignment(JTextField.CENTER);
+        citizenship_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        citizenship_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        citizenship_input.setOpaque(false);
+        add(citizenship_input);
+
+        JLabel gender2 = new JLabel("Gender:");
+        gender2.setFont(new Font("Calibri", Font.BOLD, 11));
+        gender2.setBounds(190, 210, 999, 10);
+        add(gender2);
+
+        String[] genderprefbox2 = {"Male", "Female", "LGBTQIA+", "Others..."};
+        JComboBox<String> prefe2= new JComboBox<>(genderprefbox2);
+        prefe2.setBounds(230, 208, 90, 13);
+        prefe2.setFont(new Font("Arial", Font.PLAIN, 9));
+        prefe2.setBackground(Color.WHITE);
+        add(prefe2);
+
+        JLabel civil_status = new JLabel("Civil Status:");
+        civil_status.setFont(new Font("Calibri", Font.BOLD, 11));
+        civil_status.setBounds(360, 210, 999, 10);
+        add(civil_status);
+
+        String[] civilstatusbox = {"Single", "Married", "Divorced", "Widowed"};
+        JComboBox<String> civilstat= new JComboBox<>(civilstatusbox);
+        civilstat.setBounds(420, 208, 50, 13);
+        civilstat.setFont(new Font("Arial", Font.PLAIN, 9));
+        civilstat.setBackground(Color.WHITE);
+        add(civilstat);
+
+        JLabel religion = new JLabel("Religion:");
+        religion.setFont(new Font("Calibri", Font.BOLD, 11));
+        religion.setBounds(475, 210, 999, 10);
+        add(religion);
+
+        JTextField religion_input = new JTextField();
+        religion_input.setBounds(520, 208, 75, 10);
+        religion_input.setHorizontalAlignment(JTextField.CENTER);
+        religion_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        religion_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        religion_input.setOpaque(false);
+        add(religion_input);
+
+        JLabel familyrank = new JLabel("Rank in the family:");
+        familyrank.setFont(new Font("Calibri", Font.BOLD, 11));
+        familyrank.setBounds(30, 222, 999, 10);
+        add(familyrank);
+
+        JTextField familyrank_input = new JTextField();
+        familyrank_input.setBounds(125, 220, 170, 10);
+        familyrank_input.setHorizontalAlignment(JTextField.CENTER);
+        familyrank_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        familyrank_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        familyrank_input.setOpaque(false);
+        add(familyrank_input);
+
+        JLabel totalsiblings = new JLabel("Total No. of Children/Siblings in the Family:");
+        totalsiblings.setFont(new Font("Calibri", Font.BOLD, 11));
+        totalsiblings.setBounds(360, 224, 999, 10);
+        add(totalsiblings);
+
+        JTextField totalsiblings_input = new JTextField();
+        totalsiblings_input.setBounds(565, 222, 30, 10);
+        totalsiblings_input.setHorizontalAlignment(JTextField.CENTER);
+        totalsiblings_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        totalsiblings_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        totalsiblings_input.setOpaque(false);
+        add(totalsiblings_input);
+
+        JLabel specialskill = new JLabel("Special Skills:");
+        specialskill.setFont(new Font("Calibri", Font.BOLD, 11));
+        specialskill.setBounds(30, 234, 999, 10);
+        add(specialskill);
+
+        JTextField specialskill_input = new JTextField();
+        specialskill_input.setBounds(100, 232, 180, 10);
+        specialskill_input.setHorizontalAlignment(JTextField.CENTER);
+        specialskill_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        specialskill_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        specialskill_input.setOpaque(false);
+        add(specialskill_input);
+
+        JLabel ageofsiblings = new JLabel("Ages of Children/Siblings in the Family:");
+        ageofsiblings.setFont(new Font("Calibri", Font.BOLD, 11));
+        ageofsiblings.setBounds(360, 235, 999, 10);
+        add(ageofsiblings);
+
+        JTextField ageofsiblings_input = new JTextField();
+        ageofsiblings_input.setBounds(545, 232, 50, 10);
+        ageofsiblings_input.setHorizontalAlignment(JTextField.CENTER);
+        ageofsiblings_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        ageofsiblings_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        ageofsiblings_input.setOpaque(false);
+        add(ageofsiblings_input);
+
+        JLabel favsport = new JLabel("Favorite Sports:");
+        favsport.setFont(new Font("Calibri", Font.BOLD, 11));
+        favsport.setBounds(30, 246, 999, 10);
+        add(favsport);
+
+        JTextField favsport_input = new JTextField();
+        favsport_input.setBounds(120, 244, 150, 10);
+        favsport_input.setHorizontalAlignment(JTextField.CENTER);
+        favsport_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        favsport_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        favsport_input.setOpaque(false);
+        add(favsport_input);
+
+        JLabel STUFAP_Grantee = new JLabel("STUFAP Grantee: (Please Check)");
+        STUFAP_Grantee.setFont(new Font("Calibri", Font.BOLD, 11));
+        STUFAP_Grantee.setBounds(360, 247, 999, 10);
+        add(STUFAP_Grantee);
+
+        JRadioButton YES_granteeRadio = new JRadioButton("Yes");
+        YES_granteeRadio.setBounds(510, 245, 48, 15);
+        YES_granteeRadio.setFont(new Font("Arial", Font.PLAIN, 10));
+        YES_granteeRadio.setBackground(Color.WHITE);
+        add(YES_granteeRadio);
+
+        JRadioButton NO_granteeRadio = new JRadioButton("No");
+        NO_granteeRadio.setBounds(556, 242, 48, 20);
+        NO_granteeRadio.setFont(new Font("Arial", Font.PLAIN, 10));
+        NO_granteeRadio.setBackground(Color.WHITE);
+        add(NO_granteeRadio);
+
+
+        ButtonGroup granteeGroup = new ButtonGroup();
+        granteeGroup.add(YES_granteeRadio);
+        granteeGroup.add(NO_granteeRadio);
+
+        JLabel LRN = new JLabel("Learner's Reference Number:");
+        LRN.setFont(new Font("Calibri", Font.BOLD, 11));
+        LRN.setBounds(30, 258, 999, 10);
+        add(LRN);
+
+        JTextField LRN_input = new JTextField();
+        LRN_input.setBounds(175, 256, 150, 10);
+        LRN_input.setHorizontalAlignment(JTextField.CENTER);
+        LRN_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        LRN_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        favsport_input.setOpaque(false);
+        add(LRN_input);
+
+        JLabel program = new JLabel("Program:");
+        program.setFont(new Font("Calibri", Font.BOLD, 11));
+        program.setBounds(30, 270, 999, 10);
+        add(program);
+
+        JLabel fchoice = new JLabel("1st Choice: ");
+        fchoice.setFont(new Font("Calibri", Font.BOLD, 11));
+        fchoice.setBounds(110, 272, 999, 10);
+        add(fchoice);
+
+        JTextField fchoice_input = new JTextField();
+        fchoice_input.setBounds(165, 272, 80, 10);
+        fchoice_input.setHorizontalAlignment(JTextField.CENTER);
+        fchoice_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        fchoice_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        fchoice_input.setOpaque(false);
+        add(fchoice_input);
+
+        JLabel schoice = new JLabel("2nd Choice: ");
+        schoice.setFont(new Font("Calibri", Font.BOLD, 11));
+        schoice.setBounds(250, 274, 999, 10);
+        add(schoice);
+
+        JTextField schoice_input = new JTextField();
+        schoice_input.setBounds(310, 272, 80, 10);
+        schoice_input.setHorizontalAlignment(JTextField.CENTER);
+        schoice_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        schoice_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        schoice_input.setOpaque(false);
+        add(schoice_input);
+
+        JLabel tchoice = new JLabel("3rd Choice: ");
+        tchoice.setFont(new Font("Calibri", Font.BOLD, 11));
+        tchoice.setBounds(400, 274, 999, 10);
+        add(tchoice);
+
+        JTextField tchoice_input = new JTextField();
+        tchoice_input.setBounds(460, 272, 80, 10);
+        tchoice_input.setHorizontalAlignment(JTextField.CENTER);
+        tchoice_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        tchoice_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        tchoice_input.setOpaque(false);
+        add(tchoice_input);
+
+        JLabel gadgetused = new JLabel("Gadget Used in Studying:");
+        gadgetused.setFont(new Font("Calibri", Font.BOLD, 11));
+        gadgetused.setBounds(30, 286, 999, 10);
+        add(gadgetused);
+
+        JCheckBox Cellphone_Checkbox = new JCheckBox("Cellphone");
+        Cellphone_Checkbox.setBounds(170, 284, 70, 13);
+        Cellphone_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Cellphone_Checkbox.setBackground(Color.WHITE);
+        add(Cellphone_Checkbox);
+
+        JCheckBox Laptop_Checkbox = new JCheckBox("Laptop");
+        Laptop_Checkbox.setBounds(240, 284, 60, 13);
+        Laptop_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Laptop_Checkbox.setBackground(Color.WHITE);
+        add(Laptop_Checkbox);
+
+        JCheckBox Desktop_Checkbox = new JCheckBox("Desktop");
+        Desktop_Checkbox.setBounds(300, 284, 60, 13);
+        Desktop_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Desktop_Checkbox.setBackground(Color.WHITE);
+        add(Desktop_Checkbox);
+
+        JCheckBox Tablet_Checkbox = new JCheckBox("Tablet");
+        Tablet_Checkbox.setBounds(360, 284, 60, 13);
+        Tablet_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Tablet_Checkbox.setBackground(Color.WHITE);
+        add(Tablet_Checkbox);
+
+        JCheckBox Others_Checkbox = new JCheckBox("Others");
+        Others_Checkbox.setBounds(430, 284, 60, 13);
+        Others_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Others_Checkbox.setBackground(Color.WHITE);
+        add(Others_Checkbox);
+
+
+        JLabel Internet_Connectivity = new JLabel("Status of Internet Connectivity:");
+        Internet_Connectivity.setFont(new Font("Calibri", Font.BOLD, 11));
+        Internet_Connectivity.setBounds(30, 300, 999, 10);
+        add(Internet_Connectivity);
+
+        JCheckBox Stable_Checkbox = new JCheckBox("Stable");
+        Stable_Checkbox.setBounds(200, 297, 60, 13);
+        Stable_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Stable_Checkbox.setBackground(Color.WHITE);
+        add(Stable_Checkbox);
+
+        JCheckBox Unstable_Checkbox = new JCheckBox("Unstable");
+        Unstable_Checkbox.setBounds(260, 297, 60, 13);
+        Unstable_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        Unstable_Checkbox.setBackground(Color.WHITE);
+        add(Unstable_Checkbox);
+
+        JCheckBox None_Checkbox = new JCheckBox("None");
+        None_Checkbox.setBounds(330, 297, 60, 13);
+        None_Checkbox.setFont(new Font("Arial", Font.PLAIN, 9));
+        None_Checkbox.setBackground(Color.WHITE);
+        add(None_Checkbox);
+
+        JLabel educationalbg = new JLabel("EDUCATIONAL BACKGROUND");
+        educationalbg.setFont(new Font("Calibri", Font.BOLD, 12));
+        educationalbg.setBounds(30, 310, 999, 30);
+        add(educationalbg);
+
+        JLabel lvl = new JLabel("Level");
+        lvl.setFont(new Font("Calibri", Font.BOLD, 12));
+        lvl.setBounds(70, 335, 999, 15);
+        add(lvl);
+
+        JLabel school_attended = new JLabel("School Attended");
+        school_attended.setFont(new Font("Calibri", Font.BOLD, 12));
+        school_attended.setBounds(150, 335, 999, 15);
+        add(school_attended);
+
+        JLabel degree_received = new JLabel("Degree Received");
+        degree_received.setFont(new Font("Calibri", Font.BOLD, 12));
+        degree_received.setBounds(270, 335, 999, 15);
+        add(degree_received);
+
+        JLabel inclusive_dates = new JLabel("Inclusive Dates");
+        inclusive_dates.setFont(new Font("Calibri", Font.BOLD, 12));
+        inclusive_dates.setBounds(395, 335, 999, 15);
+        add(inclusive_dates);
+
+        JLabel honors_received = new JLabel("Honors Received");
+        honors_received.setFont(new Font("Calibri", Font.BOLD, 12));
+        honors_received.setBounds(510, 335, 999, 15);
+        add(honors_received);
+
+        JLabel elementary = new JLabel("Elementary");
+        elementary.setFont(new Font("Calibri", Font.BOLD, 11));
+        elementary.setBounds(30, 355, 999, 15);
+        add(elementary);
+
+        JLabel juniorhighschool = new JLabel("Junior High School");
+        juniorhighschool.setFont(new Font("Calibri", Font.BOLD, 11));
+        juniorhighschool.setBounds(30, 367, 999, 15);
+        add(juniorhighschool);
+
+        JLabel seniorhighschool = new JLabel("Senior High School");
+        seniorhighschool.setFont(new Font("Calibri", Font.BOLD, 11));
+        seniorhighschool.setBounds(30, 379, 999, 15);
+        add(seniorhighschool);
+
+        JLabel college = new JLabel("College");
+        college.setFont(new Font("Calibri", Font.BOLD, 11));
+        college.setBounds(30, 391, 999, 15);
+        add(college);
+
+        JTextField elementaryschoolattended_input = new JTextField();
+        elementaryschoolattended_input.setBounds(130, 356, 120, 10);
+        elementaryschoolattended_input.setHorizontalAlignment(JTextField.CENTER);
+        elementaryschoolattended_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        elementaryschoolattended_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        elementaryschoolattended_input.setOpaque(false);
+        add(elementaryschoolattended_input);
+
+        JTextField juniorhighattended_input = new JTextField();
+        juniorhighattended_input.setBounds(130, 368, 120, 10);
+        juniorhighattended_input.setHorizontalAlignment(JTextField.CENTER);
+        juniorhighattended_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        juniorhighattended_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        juniorhighattended_input.setOpaque(false);
+        add(juniorhighattended_input);
+
+        JTextField seniorhighattended_input = new JTextField();
+        seniorhighattended_input.setBounds(130, 380, 120, 10);
+        seniorhighattended_input.setHorizontalAlignment(JTextField.CENTER);
+        seniorhighattended_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        seniorhighattended_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        seniorhighattended_input.setOpaque(false);
+        add(seniorhighattended_input);
+
+        JTextField collegeattended_input = new JTextField();
+        collegeattended_input.setBounds(130, 392, 120, 10);
+        collegeattended_input.setHorizontalAlignment(JTextField.CENTER);
+        collegeattended_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        collegeattended_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        collegeattended_input.setOpaque(false);
+        add(collegeattended_input);
+
+        JTextField elementaryschooldegree_input = new JTextField();
+        elementaryschooldegree_input.setBounds(260, 356, 105, 10);
+        elementaryschooldegree_input.setHorizontalAlignment(JTextField.CENTER);
+        elementaryschooldegree_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        elementaryschooldegree_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        elementaryschooldegree_input.setOpaque(false);
+        add(elementaryschooldegree_input);
+
+        JTextField juniorhighdegree_input = new JTextField();
+        juniorhighdegree_input.setBounds(260, 368, 105, 10);
+        juniorhighdegree_input.setHorizontalAlignment(JTextField.CENTER);
+        juniorhighdegree_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        juniorhighdegree_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        juniorhighdegree_input.setOpaque(false);
+        add(juniorhighdegree_input);
+
+        JTextField seniorhighdegree_input = new JTextField();
+        seniorhighdegree_input.setBounds(260, 380, 105, 10);
+        seniorhighdegree_input.setHorizontalAlignment(JTextField.CENTER);
+        seniorhighdegree_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        seniorhighdegree_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        seniorhighdegree_input.setOpaque(false);
+        add(seniorhighdegree_input);
+
+        JTextField collegedegree_input = new JTextField();
+        collegedegree_input.setBounds(260, 392, 105, 10);
+        collegedegree_input.setHorizontalAlignment(JTextField.CENTER);
+        collegedegree_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        collegedegree_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        collegedegree_input.setOpaque(false);
+        add(collegedegree_input);
+
+        JTextField elementaryschooldate_input = new JTextField();
+        elementaryschooldate_input.setBounds(375, 356, 105, 10);
+        elementaryschooldate_input.setHorizontalAlignment(JTextField.CENTER);
+        elementaryschooldate_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        elementaryschooldate_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        elementaryschooldate_input.setOpaque(false);
+        add(elementaryschooldate_input);
+
+        JTextField juniorhighdate_input = new JTextField();
+        juniorhighdate_input.setBounds(375, 368, 105, 10);
+        juniorhighdate_input.setHorizontalAlignment(JTextField.CENTER);
+        juniorhighdate_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        juniorhighdate_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        juniorhighdate_input.setOpaque(false);
+        add(juniorhighdate_input);
+
+        JTextField seniorhighdate_input = new JTextField();
+        seniorhighdate_input.setBounds(375, 380, 105, 10);
+        seniorhighdate_input.setHorizontalAlignment(JTextField.CENTER);
+        seniorhighdate_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        seniorhighdate_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        seniorhighdate_input.setOpaque(false);
+        add(seniorhighdate_input);
+
+        JTextField collegedate_input = new JTextField();
+        collegedate_input.setBounds(375, 392, 105, 10);
+        collegedate_input.setHorizontalAlignment(JTextField.CENTER);
+        collegedate_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        collegedate_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        collegedate_input.setOpaque(false);
+        add(collegedate_input);
+
+        JTextField elementaryschoolhonor_input = new JTextField();
+        elementaryschoolhonor_input.setBounds(490, 356, 105, 10);
+        elementaryschoolhonor_input.setHorizontalAlignment(JTextField.CENTER);
+        elementaryschoolhonor_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        elementaryschoolhonor_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        elementaryschoolhonor_input.setOpaque(false);
+        add(elementaryschoolhonor_input);
+
+        JTextField juniorhighhonor_input = new JTextField();
+        juniorhighhonor_input.setBounds(490, 368, 105, 10);
+        juniorhighhonor_input.setHorizontalAlignment(JTextField.CENTER);
+        juniorhighhonor_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        juniorhighhonor_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        juniorhighhonor_input.setOpaque(false);
+        add(juniorhighhonor_input);
+
+        JTextField seniorhighhonor_input = new JTextField();
+        seniorhighhonor_input.setBounds(490, 380, 105, 10);
+        seniorhighhonor_input.setHorizontalAlignment(JTextField.CENTER);
+        seniorhighhonor_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        seniorhighhonor_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        seniorhighhonor_input.setOpaque(false);
+        add(seniorhighhonor_input);
+
+        JTextField collegehonor_input = new JTextField();
+        collegehonor_input.setBounds(490, 392, 105, 10);
+        collegehonor_input.setHorizontalAlignment(JTextField.CENTER);
+        collegehonor_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        collegehonor_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        collegehonor_input.setOpaque(false);
+        add(collegehonor_input);
+
+        JLabel family_bg = new JLabel("FAMILY BACKGROUND");
+        family_bg.setFont(new Font("Calibri", Font.BOLD, 12));
+        family_bg.setBounds(30, 400, 999, 30);
+        add(family_bg);
+
+        JLabel fathers_name = new JLabel("Father's Name:");
+        fathers_name.setFont(new Font("Calibri", Font.BOLD, 11));
+        fathers_name.setBounds(30, 415, 999, 30);
+        add(fathers_name);
+
+        JTextField father_surname_input = new JTextField();
+        father_surname_input.setBounds(145, 425, 140, 10);
+        father_surname_input.setHorizontalAlignment(JTextField.CENTER);
+        father_surname_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_surname_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_surname_input.setOpaque(false);
+        add(father_surname_input);
+
+        JTextField father_givennm_input = new JTextField();
+        father_givennm_input.setBounds(300, 425, 140, 10);
+        father_givennm_input.setHorizontalAlignment(JTextField.CENTER);
+        father_givennm_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_givennm_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_givennm_input.setOpaque(false);
+        add(father_givennm_input);
+
+        JTextField father_middlename_input = new JTextField();
+        father_middlename_input.setBounds(455, 425, 140, 10);
+        father_middlename_input.setHorizontalAlignment(JTextField.CENTER);
+        father_middlename_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_middlename_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_middlename_input.setOpaque(false);
+        add(father_middlename_input);
+
+        JLabel father_surname = new JLabel("(Surname)");
+        father_surname.setFont(new Font("Arial", Font.ITALIC, 10));
+        father_surname.setBounds(190, 435, 999, 10);
+        add(father_surname);
+
+        JLabel father_name = new JLabel("(Given Name)");
+        father_name.setFont(new Font("Arial", Font.ITALIC, 10));
+        father_name.setBounds(340, 435, 999, 10);
+        add(father_name);
+
+        JLabel father_middlename = new JLabel("(Middle Name)");
+        father_middlename.setFont(new Font("Arial", Font.ITALIC, 10));
+        father_middlename.setBounds(490, 435, 999, 10);
+        add(father_middlename);
+
+        JLabel address2 = new JLabel("Address:");
+        address2.setFont(new Font("Calibri", Font.BOLD, 11));
+        address2.setBounds(30, 440, 999, 30);
+        add(address2);
+
+        JTextField address2_input = new JTextField();
+        address2_input.setBounds(80, 449, 230, 10);
+        address2_input.setHorizontalAlignment(JTextField.CENTER);
+        address2_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        address2_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        address2_input.setOpaque(false);
+        add(address2_input);
+
+        JLabel father_mobile_num = new JLabel("Mobile No.:");
+        father_mobile_num.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_mobile_num.setBounds(315, 440, 999, 30);
+        add(father_mobile_num);
+
+        JTextField father_mobile_num_input = new JTextField();
+        father_mobile_num_input.setBounds(375, 449, 80, 10);
+        father_mobile_num_input.setHorizontalAlignment(JTextField.CENTER);
+        father_mobile_num_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_mobile_num_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_mobile_num_input.setOpaque(false);
+        add(father_mobile_num_input);
+
+        JLabel father_email = new JLabel("E-mail Add:");
+        father_email.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_email.setBounds(460, 440, 999, 30);
+        add(father_email);
+
+        JTextField father_email_input = new JTextField();
+        father_email_input.setBounds(515, 449, 80, 10);
+        father_email_input.setHorizontalAlignment(JTextField.CENTER);
+        father_email_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_email_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_email_input.setOpaque(false);
+        add(father_email_input);
+
+        JLabel father_highest_attainment = new JLabel("Highest Educational Attainment:");
+        father_highest_attainment.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_highest_attainment.setBounds(30, 452, 999, 30);
+        add(father_highest_attainment);
+
+        JTextField father_attainment_input = new JTextField();
+        father_attainment_input.setBounds(190, 460, 405, 10);
+        father_attainment_input.setHorizontalAlignment(JTextField.CENTER);
+        father_attainment_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_attainment_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_attainment_input.setOpaque(false);
+        add(father_attainment_input);
+
+        JLabel father_occupation = new JLabel("Occupation:");
+        father_occupation.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_occupation.setBounds(30, 464, 999, 30);
+        add(father_occupation);
+
+        JTextField father_occupation_input = new JTextField();
+        father_occupation_input.setBounds(90, 472, 205, 10);
+        father_occupation_input.setHorizontalAlignment(JTextField.CENTER);
+        father_occupation_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_occupation_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_occupation_input.setOpaque(false);
+        add(father_occupation_input);
+
+        JLabel father_income = new JLabel("Monthly Income:");
+        father_income.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_income.setBounds(300, 464, 999, 30);
+        add(father_income);
+
+        JTextField father_income_input = new JTextField();
+        father_income_input.setBounds(390, 472, 205, 10);
+        father_income_input.setHorizontalAlignment(JTextField.CENTER);
+        father_income_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_income_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_income_input.setOpaque(false);
+        add(father_income_input);
+
+        JLabel father_company = new JLabel("Company:");
+        father_company.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_company.setBounds(30, 476, 999, 30);
+        add(father_company);
+
+        JTextField father_company_input = new JTextField();
+        father_company_input.setBounds(90, 484, 205, 10);
+        father_company_input.setHorizontalAlignment(JTextField.CENTER);
+        father_company_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        father_company_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        father_company_input.setOpaque(false);
+        add(father_company_input);
+
+        JLabel father_address = new JLabel("Address:");
+        father_address.setFont(new Font("Calibri", Font.BOLD, 11));
+        father_address.setBounds(300, 476, 999, 30);
+        add(father_address);
+
+        JTextField company_address_input = new JTextField();
+        company_address_input.setBounds(350, 484, 245, 10);
+        company_address_input.setHorizontalAlignment(JTextField.CENTER);
+        company_address_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        company_address_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        company_address_input.setOpaque(false);
+        add(company_address_input);
+
+        JLabel mother_name = new JLabel("Mother's Maiden Name:");
+        mother_name.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_name.setBounds(30, 498, 999, 30);
+        add(mother_name);
+
+        JTextField mother_surname_input = new JTextField();
+        mother_surname_input.setBounds(155, 510, 130, 10);
+        mother_surname_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_surname_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_surname_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_surname_input.setOpaque(false);
+        add(mother_surname_input);
+
+        JTextField mother_givenname_input = new JTextField();
+        mother_givenname_input.setBounds(310, 510, 130, 10);
+        mother_givenname_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_givenname_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_givenname_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_givenname_input.setOpaque(false);
+        add(mother_givenname_input);
+
+        JTextField mother_middlename_input = new JTextField();
+        mother_middlename_input.setBounds(465, 510, 130, 10);
+        mother_middlename_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_middlename_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_middlename_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_middlename_input.setOpaque(false);
+        add(mother_middlename_input);
+
+        JLabel mother_surnamename = new JLabel("(Surname)");
+        mother_surnamename.setFont(new Font("Arial", Font.ITALIC, 10));
+        mother_surnamename.setBounds(195, 520, 999, 10);
+        add(mother_surnamename);
+
+        JLabel mother_givenname = new JLabel("(Given Name)");
+        mother_givenname.setFont(new Font("Arial", Font.ITALIC, 10));
+        mother_givenname.setBounds(340, 520, 999, 10);
+        add(mother_givenname);
+
+        JLabel mother_middlename = new JLabel("(Middle Name)");
+        mother_middlename.setFont(new Font("Arial", Font.ITALIC, 10));
+        mother_middlename.setBounds(495, 520, 999, 10);
+        add(mother_middlename);
+
+        JLabel mother_address = new JLabel("Address:");
+        mother_address.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_address.setBounds(30, 535, 999, 10);
+        add(mother_address);
+
+        JTextField mother_address_input = new JTextField();
+        mother_address_input.setBounds(80, 534, 230, 10);
+        mother_address_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_address_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_address_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_address_input.setOpaque(false);
+        add(mother_address_input);
+
+        JLabel mother_mobile_num = new JLabel("Mobile No.:");
+        mother_mobile_num.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_mobile_num.setBounds(315, 535, 999, 10);
+        add(mother_mobile_num);
+
+        JTextField mother_mobile_input = new JTextField();
+        mother_mobile_input.setBounds(375, 534, 80, 10);
+        mother_mobile_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_mobile_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_mobile_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_mobile_input.setOpaque(false);
+        add(mother_mobile_input);
+
+        JLabel mother_email = new JLabel("E-mail Add:");
+        mother_email.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_email.setBounds(460, 535, 999, 10);
+        add(mother_email);
+
+        JTextField mother_email_input = new JTextField();
+        mother_email_input.setBounds(515, 534, 80, 10);
+        mother_email_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_email_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_email_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_email_input.setOpaque(false);
+        add(mother_email_input);
+
+        JLabel mother_highest_attainment = new JLabel("Highest Educational Attainment:");
+        mother_highest_attainment.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_highest_attainment.setBounds(30, 547, 999, 10);
+        add(mother_highest_attainment);
+
+        JTextField mother_attainment_input = new JTextField();
+        mother_attainment_input.setBounds(190, 546, 405, 10);
+        mother_attainment_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_attainment_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_attainment_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_attainment_input.setOpaque(false);
+        add(mother_attainment_input);
+
+        JLabel mother_occupation = new JLabel("Occupation:");
+        mother_occupation.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_occupation.setBounds(30, 550, 999, 30);
+        add(mother_occupation);
+
+        JTextField mother_occupation_input = new JTextField();
+        mother_occupation_input.setBounds(90, 558, 205, 10);
+        mother_occupation_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_occupation_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_occupation_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_occupation_input.setOpaque(false);
+        add(mother_occupation_input);
+
+        JLabel mother_income = new JLabel("Monthly Income:");
+        mother_income.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_income.setBounds(300, 550, 999, 30);
+        add(mother_income);
+
+        JTextField mother_income_input = new JTextField();
+        mother_income_input.setBounds(390, 558, 205, 10);
+        mother_income_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_income_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_income_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_income_input.setOpaque(false);
+        add(mother_income_input);
+
+        JLabel mother_company = new JLabel("Company:");
+        mother_company.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_company.setBounds(30, 562, 999, 30);
+        add(mother_company);
+
+        JTextField mother_company_input = new JTextField();
+        mother_company_input.setBounds(90, 570,205, 10);
+        mother_company_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_company_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_company_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_company_input.setOpaque(false);
+        add(mother_company_input);
+
+        JLabel mother_company_address = new JLabel("Address:");
+        mother_company_address.setFont(new Font("Calibri", Font.BOLD, 11));
+        mother_company_address.setBounds(300, 562, 999, 30);
+        add(mother_company_address);
+
+        JTextField mother_company_address_input = new JTextField();
+        mother_company_address_input.setBounds(350, 570, 245, 10);
+        mother_company_address_input.setHorizontalAlignment(JTextField.CENTER);
+        mother_company_address_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        mother_company_address_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        mother_company_address_input.setOpaque(false);
+        add(mother_company_address_input);
+
+        JLabel health = new JLabel("PHYSICAL AND HEALTH");
+        health.setFont(new Font("Calibri", Font.BOLD, 12));
+        health.setBounds(30, 580, 999, 30);
+        add(health);
+
+        JLabel HEIGHT = new JLabel("Height:");
+        HEIGHT.setFont(new Font("Calibri", Font.BOLD, 11));
+        HEIGHT.setBounds(30, 594, 999, 30);
+        add(HEIGHT);
+
+        JTextField height_input = new JTextField();
+        height_input.setBounds(70, 602,80, 10);
+        height_input.setHorizontalAlignment(JTextField.CENTER);
+        height_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        height_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        height_input.setOpaque(false);
+        add(height_input);
+
+        JLabel WEIGHT = new JLabel("Weight:");
+        WEIGHT.setFont(new Font("Calibri", Font.BOLD, 11));
+        WEIGHT.setBounds(155, 594, 999, 30);
+        add(WEIGHT);
+
+        JTextField weight_input = new JTextField();
+        weight_input.setBounds(198, 602,80, 10);
+        weight_input.setHorizontalAlignment(JTextField.CENTER);
+        weight_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        weight_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        weight_input.setOpaque(false);
+        add(weight_input);
+
+        JLabel facial_mark = new JLabel("Any Facial Distinctive Mark:");
+        facial_mark.setFont(new Font("Calibri", Font.BOLD, 11));
+        facial_mark.setBounds(300, 594, 999, 30);
+        add(facial_mark);
+
+        JTextField facial_mark_input = new JTextField();
+        facial_mark_input.setBounds(435, 602,120, 10);
+        facial_mark_input.setHorizontalAlignment(JTextField.CENTER);
+        facial_mark_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        facial_mark_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        facial_mark_input.setOpaque(false);
+        add(facial_mark_input);
+
+        JLabel physical_disability = new JLabel("Do you have any physical disability or condition?");
+        physical_disability.setFont(new Font("Calibri", Font.BOLD, 11));
+        physical_disability.setBounds(30, 614, 999, 30);
+        add(physical_disability);
+
+        JRadioButton disability_Checkbox_yes = new JRadioButton("YES");
+        disability_Checkbox_yes.setBounds(280, 620, 60, 13);
+        disability_Checkbox_yes.setFont(new Font("Arial", Font.BOLD, 9));
+        disability_Checkbox_yes.setBackground(Color.WHITE);
+        add(disability_Checkbox_yes);
+
+        JRadioButton disability_Checkbox_no = new JRadioButton("NO");
+        disability_Checkbox_no.setBounds(380, 620, 60, 13);
+        disability_Checkbox_no.setFont(new Font("Arial", Font.BOLD, 9));
+        disability_Checkbox_no.setBackground(Color.WHITE);
+        add(disability_Checkbox_no);
+
+        ButtonGroup disabilityGroup = new ButtonGroup();
+        disabilityGroup.add(disability_Checkbox_yes);
+        disabilityGroup.add(disability_Checkbox_no);
+
+        JLabel person_to_be_notified = new JLabel("Person to be notified in case of emergency: Parent/Guardian");
+        person_to_be_notified.setFont(new Font("Arial", Font.BOLD, 10));
+        person_to_be_notified.setBounds(30, 626, 999, 30);
+        add(person_to_be_notified);
+
+        JLabel guardian_surname = new JLabel("Name:");
+        guardian_surname.setFont(new Font("Calibri", Font.BOLD, 11));
+        guardian_surname.setBounds(30, 650, 999, 30);
+        add(guardian_surname);
+
+        JTextField guardian_surname_input = new JTextField();
+        guardian_surname_input.setBounds(75, 660,100, 10);
+        guardian_surname_input.setHorizontalAlignment(JTextField.CENTER);
+        guardian_surname_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        guardian_surname_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        guardian_surname_input.setOpaque(false);
+        add(guardian_surname_input);
+
+        JLabel guardian_surname_label = new JLabel("(Surname)");
+        guardian_surname_label.setFont(new Font("Arial", Font.ITALIC, 10));
+        guardian_surname_label.setBounds(100, 661, 999, 30);
+        add(guardian_surname_label);
+
+        JTextField guardian_givenname_input = new JTextField();
+        guardian_givenname_input.setBounds(190, 660,100, 10);
+        guardian_givenname_input.setHorizontalAlignment(JTextField.CENTER);
+        guardian_givenname_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        guardian_givenname_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        guardian_givenname_input.setOpaque(false);
+        add(guardian_givenname_input);
+
+        JLabel guardian_givenname_label = new JLabel("(Given Name)");
+        guardian_givenname_label.setFont(new Font("Arial", Font.ITALIC, 10));
+        guardian_givenname_label.setBounds(210, 661, 999, 30);
+        add(guardian_givenname_label);
+
+        JTextField guardian_middlename_input = new JTextField();
+        guardian_middlename_input.setBounds(310, 660,100, 10);
+        guardian_middlename_input.setHorizontalAlignment(JTextField.CENTER);
+        guardian_middlename_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        guardian_middlename_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        guardian_middlename_input.setOpaque(false);
+        add(guardian_middlename_input);
+
+        JLabel guardian_middlename_label = new JLabel("(Middle Name)");
+        guardian_middlename_label.setFont(new Font("Arial", Font.ITALIC, 10));
+        guardian_middlename_label.setBounds(325, 661, 999, 30);
+        add(guardian_middlename_label);
+
+        JLabel guardian_relationship = new JLabel("Relationship:");
+        guardian_relationship.setFont(new Font("Calibri", Font.BOLD, 11));
+        guardian_relationship.setBounds(420, 653, 999, 30);
+        add(guardian_relationship);
+
+        JTextField guardian_relationship_input = new JTextField();
+        guardian_relationship_input.setBounds(490, 660,100, 10);
+        guardian_relationship_input.setHorizontalAlignment(JTextField.CENTER);
+        guardian_relationship_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        guardian_relationship_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        guardian_relationship_input.setOpaque(false);
+        add(guardian_relationship_input);
+
+        JLabel guardian_address = new JLabel("Address:");
+        guardian_address.setFont(new Font("Calibri", Font.BOLD, 11));
+        guardian_address.setBounds(30, 675, 999, 30);
+        add(guardian_address);
+
+        JTextField guardian_address_input = new JTextField();
+        guardian_address_input.setBounds(80, 684,300, 10);
+        guardian_address_input.setHorizontalAlignment(JTextField.CENTER);
+        guardian_address_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        guardian_address_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        guardian_address_input.setOpaque(false);
+        add(guardian_address_input);
+
+        JLabel guardian_number = new JLabel("Mobile No.:");
+        guardian_number.setFont(new Font("Calibri", Font.BOLD, 11));
+        guardian_number.setBounds(390, 675, 999, 30);
+        add(guardian_number);
+
+        JTextField guardian_number_input = new JTextField();
+        guardian_number_input.setBounds(450, 684,140, 10);
+        guardian_number_input.setHorizontalAlignment(JTextField.CENTER);
+        guardian_number_input.setFont(new Font("Arial", Font.PLAIN, 9));
+        guardian_number_input.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.BLACK));
+        guardian_number_input.setOpaque(false);
+        add(guardian_number_input);
+
+        JButton submitBtn = new JButton("Submit");
+        submitBtn.setBounds(275, 730, 100, 30);
+        submitBtn.addActionListener(e -> {
+            String givenName = user_given_name.getText();
+            String middleName = user_middle_name.getText();
+            String selectedGender = (String) sxatbrt.getSelectedItem();
+
+
+            JOptionPane.showMessageDialog(this, "Data collected successfully!");
+        });
+        add(submitBtn);
+
+    }
+
+    private void uploadImage() {
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Choose an Image");
+        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Image Files", "jpg", "png", "jpeg"));
+
+        int result = fileChooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File file = fileChooser.getSelectedFile();
+            ImageIcon imageIcon = new ImageIcon(file.getAbsolutePath());
+            Image image = imageIcon.getImage().getScaledInstance(55, 50, Image.SCALE_SMOOTH);
+            uploadButton.setIcon(new ImageIcon(image));
+            uploadButton.setText(""); // Remove text after upload
+        }
+    }
+    @Override
+    public void paint(Graphics g) {
+        super.paint(g);
+        Graphics2D g2d = (Graphics2D) g;
+        g2d.setColor(new Color(10, 102, 194));
+        g2d.setStroke(new BasicStroke(2));
+        g2d.drawLine(50, 85, 600, 85);
+    }
+
+
+    public static void main(String[]args) {
+        Main frame = new Main();
+        frame.setVisible(true);
+    }
+}
